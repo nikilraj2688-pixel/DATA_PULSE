@@ -7,9 +7,8 @@ from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime
 
-# Initialize central db client
-client = MongoClient(Config.MONGO_URI)
-db = client[Config.DATABASE_NAME]
+# Placeholder for central db
+db = None
 
 class MongoJSONProvider(DefaultJSONProvider):
     def dumps(self, obj, **kwargs):
@@ -23,10 +22,15 @@ class MongoJSONProvider(DefaultJSONProvider):
         return super().default(obj)
 
 def create_app():
+    global db
     app = Flask(__name__)
     app.config.from_object(Config)
     app.json_provider_class = MongoJSONProvider
     app.json = MongoJSONProvider(app)
+    
+    # Initialize DB connection
+    client = MongoClient(Config.MONGO_URI)
+    db = client[Config.DATABASE_NAME]
     
     # Expose db to blueprints
     app.db = db
