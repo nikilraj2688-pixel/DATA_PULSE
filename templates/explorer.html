@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Data Explorer</h1>
+    <p>Run ad-hoc queries against the MongoDB collections.</p>
+</div>
+
+<div class="explorer-grid">
+    <div class="card explorer-controls">
+        <h3>Query Builder</h3>
+        <div class="form-group">
+            <label>Collection</label>
+            <select id="collection-select" class="glass-input">
+                <option value="">Loading...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Filter (JSON format)</label>
+            <textarea id="query-input" class="glass-input" rows="4" placeholder='{"status": "delivered"}'></textarea>
+        </div>
+        <div class="form-group">
+            <label>Limit</label>
+            <input type="number" id="limit-input" class="glass-input" value="10" min="1" max="100">
+        </div>
+        <button id="run-query-btn" class="glass-btn primary">Run Query</button>
+    </div>
+    
+    <div class="card explorer-results">
+        <h3>Results <span id="result-count" class="badge">0</span></h3>
+        <pre id="json-output" class="code-block">Run a query to see results here...</pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Load collections
+        fetch('/api/data/collections')
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById('collection-select');
+                select.innerHTML = '';
+                data.forEach(col => {
+                    select.innerHTML += `<option value="${col.name}">${col.name} (${col.count} docs)</option>`;
+                });
+                
+                // Automatically run the first query on load so it's not empty
+                if(data.length > 0) {
+                    document.getElementById('run-query-btn').click();
+                }
+            });
+
+        // Run query
+        document.getElementById('run-query-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('run-query-btn');
+            btn.textContent = 'Running...';
+            
+            const collection = document.getElementById('collection-select').value;
+            const limit = document.getElementById('limit-input').value;
+            let query = {};
+            try {
+                const queryText = document.getElementById('query-input').value.trim();
+                query = queryText ? JSON.parse(queryText) : {};
+            } catch (e) {
+                alert('Invalid JSON in filter!');
+                btn.textContent = 'Run Query';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/data/explore', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({collection, query, limit})
+                });
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error);
+                
+                document.getElementById('result-count').textContent = data.count;
+                document.getElementById('json-output').textContent = JSON.stringify(data.results, null, 2);
+            } catch (e) {
+                document.getElementById('json-output').textContent = "Error: " + e.message;
+            } finally {
+                btn.textContent = 'Run Query';
+            }
+        });
+    });
+</script>
+{% endblock %}

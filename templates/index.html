@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Overview</h1>
+    <p>Real-time insights from unstructured e-commerce data.</p>
+</div>
+
+<div class="kpi-grid">
+    <div class="card kpi-card neon-border-blue">
+        <div class="kpi-title">Total Revenue</div>
+        <div class="kpi-value" id="kpi-revenue">$--</div>
+        <div class="kpi-trend positive">↑ 12% vs last month</div>
+    </div>
+    <div class="card kpi-card neon-border-purple">
+        <div class="kpi-title">Total Orders</div>
+        <div class="kpi-value" id="kpi-orders">--</div>
+        <div class="kpi-trend positive">↑ 8% vs last month</div>
+    </div>
+    <div class="card kpi-card neon-border-green">
+        <div class="kpi-title">Active Users</div>
+        <div class="kpi-value" id="kpi-users">--</div>
+        <div class="kpi-trend positive">↑ 5% vs last month</div>
+    </div>
+    <div class="card kpi-card neon-border-orange">
+        <div class="kpi-title">Avg Product Rating</div>
+        <div class="kpi-value" id="kpi-rating">--</div>
+        <div class="kpi-trend neutral">→ 0% vs last month</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="card chart-card wide-card">
+        <h3>Sales Trends (Last 30 Days)</h3>
+        <div class="chart-container">
+            <canvas id="salesTrendChart"></canvas>
+        </div>
+    </div>
+    <div class="card chart-card">
+        <h3>User Activity Breakdown</h3>
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card table-card mt-4">
+    <h3>Recent Live Activity</h3>
+    <div class="table-responsive">
+        <table class="pulse-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Device</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="activity-table-body">
+                <tr><td colspan="4">Loading activity...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDashboardSummary();
+        loadSalesTrends();
+        loadRecentActivity();
+    });
+</script>
+{% endblock %}
